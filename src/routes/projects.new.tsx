@@ -1,4 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, ListChecks, Plus, Trash2 } from "lucide-react";
 import { AppShell, WorkspaceGate } from "@/components/app/AppShell";
@@ -9,16 +10,17 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CURRENCIES, PROJECT_TYPES } from "@/lib/format";
-import { createProject } from "@/lib/data";
+import { createProject, profileQuery } from "@/lib/data";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/projects/new")({
   ssr: false,
-  head: () => ({ meta: [{ title: "New project — RevisionShield" }, { name: "description", content: "Turn a client brief into scope items, deliverables and a clear revision allowance." }, { property: "og:title", content: "New project — RevisionShield" }, { property: "og:description", content: "Create a clear freelance project record." }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "New project — RevisionShield" }, { name: "description", content: "Turn a client brief into scope items, deliverables and a clear revision allowance." }, { property: "og:title", content: "New project — RevisionShield" }, { property: "og:description", content: "Create a clear freelance project record." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: () => <WorkspaceGate><AppShell><NewProject /></AppShell></WorkspaceGate>,
 });
 
 function NewProject() {
+  const profile = useQuery(profileQuery());
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -47,10 +49,10 @@ function NewProject() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <Button asChild variant="ghost" size="sm" className="mb-5 -ml-2"><LinkBack /></Button>
+      <Button asChild variant="ghost" size="sm" className="mb-5 -ml-2"><Link to="/dashboard"><ArrowLeft />Back to projects</Link></Button>
       <div className="mb-7"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan">New project</p><h1 className="mt-2 text-3xl font-semibold">Turn the brief into a clear record</h1><p className="mt-2 text-sm text-muted-foreground">You can add more scope items and deliverables later.</p></div>
       <form onSubmit={submit} className="space-y-5">
-        <Panel title="Project details"><div className="grid gap-4 sm:grid-cols-2"><Field label="Project name" name="name" required placeholder="e.g. Bakery website refresh" /><Field label="Client name" name="client_name" required placeholder="Client or company" /><div className="space-y-2"><Label htmlFor="project_type">Project type</Label><Select name="project_type" defaultValue="Web design"><SelectTrigger id="project_type"><SelectValue /></SelectTrigger><SelectContent>{PROJECT_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></div><Field label="Due date" name="due_date" type="date" /><Field label="Client email (private)" name="client_email" type="email" placeholder="Optional" /><Field label="Budget (private)" name="budget" type="number" min="0" step="0.01" placeholder="Optional" /><div className="space-y-2"><Label htmlFor="currency">Currency</Label><Select name="currency" defaultValue="USD"><SelectTrigger id="currency"><SelectValue /></SelectTrigger><SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div><Field label="Included revision rounds" name="included_revisions" type="number" min="0" max="99" required defaultValue="2" /><div className="space-y-2 sm:col-span-2"><Label htmlFor="summary">Brief summary</Label><Textarea id="summary" name="summary" rows={4} placeholder="What is the client asking you to make?" /></div><div className="space-y-2 sm:col-span-2"><Label htmlFor="private_notes">Private notes</Label><Textarea id="private_notes" name="private_notes" rows={3} placeholder="Internal reminders — never shown on the client link or client review record." /></div></div></Panel>
+        <Panel title="Project details"><div className="grid gap-4 sm:grid-cols-2"><Field label="Project name" name="name" required placeholder="e.g. Bakery website refresh" /><Field label="Client name" name="client_name" required placeholder="Client or company" /><div className="space-y-2"><Label htmlFor="project_type">Project type</Label><Select name="project_type" defaultValue="Web design"><SelectTrigger id="project_type"><SelectValue /></SelectTrigger><SelectContent>{PROJECT_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></div><Field label="Due date" name="due_date" type="date" /><Field label="Client email (private)" name="client_email" type="email" placeholder="Optional" /><Field label="Budget (private)" name="budget" type="number" min="0" step="0.01" placeholder="Optional" /><div className="space-y-2"><Label htmlFor="currency">Currency</Label><Select name="currency" key={profile.data?.default_currency ?? "USD"} defaultValue={profile.data?.default_currency ?? "USD"}><SelectTrigger id="currency"><SelectValue /></SelectTrigger><SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div><Field label="Included revision rounds" name="included_revisions" type="number" min="0" max="99" required key={profile.data?.default_revisions ?? 2} defaultValue={profile.data?.default_revisions ?? 2} /><div className="space-y-2 sm:col-span-2"><Label htmlFor="summary">Brief summary</Label><Textarea id="summary" name="summary" rows={4} placeholder="What is the client asking you to make?" /></div><div className="space-y-2 sm:col-span-2"><Label htmlFor="private_notes">Private notes</Label><Textarea id="private_notes" name="private_notes" rows={3} placeholder="Internal reminders — never shown on the client link or client review record." /></div></div></Panel>
 
         <Panel title="Scope checklist" action={<Button type="button" size="sm" variant="outline" onClick={() => setScope([...scope, { title: "", in_scope: true }])}><Plus />Add item</Button>}><p className="mb-4 text-sm text-muted-foreground">Include explicit exclusions. They are often the most useful part of the record.</p><div className="space-y-3">{scope.map((item, i) => <div key={i} className="flex flex-col gap-2 rounded-lg border border-border p-3 sm:flex-row"><Input aria-label={`Scope item ${i + 1}`} value={item.title} onChange={(e) => setScope(scope.map((s, j) => j === i ? { ...s, title: e.target.value } : s))} placeholder={item.in_scope ? "What is included?" : "What is explicitly excluded?"} /><Select value={item.in_scope ? "in" : "out"} onValueChange={(v) => setScope(scope.map((s, j) => j === i ? { ...s, in_scope: v === "in" } : s))}><SelectTrigger className="sm:w-40" aria-label={`Scope item ${i + 1} classification`}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="in">In scope</SelectItem><SelectItem value="out">Out of scope</SelectItem></SelectContent></Select><Button type="button" variant="ghost" size="icon" aria-label={`Remove scope item ${i + 1}`} onClick={() => setScope(scope.filter((_, j) => j !== i))}><Trash2 /></Button></div>)}</div></Panel>
 
@@ -65,4 +67,3 @@ function NewProject() {
 function Field({ label, name, ...props }: { label: string; name: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return <div className="space-y-2"><Label htmlFor={name}>{label}</Label><Input id={name} name={name} {...props} /></div>;
 }
-function LinkBack() { return <><ArrowLeft /><span>Back to projects</span></>; }

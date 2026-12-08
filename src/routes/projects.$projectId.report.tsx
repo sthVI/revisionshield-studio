@@ -11,7 +11,7 @@ import { fmtDate, fmtDateTime, money, STATUS_LABEL } from "@/lib/format";
 export const Route = createFileRoute("/projects/$projectId/report")({
   ssr: false,
   validateSearch: (s: Record<string, unknown>): { type: "scope" | "closeout" } => ({ type: s["type"] === "scope" ? "scope" : "closeout" }),
-  head: () => ({ meta: [{ title: "Project report — RevisionShield" }, { name: "description", content: "Print-ready project scope and closeout record." }, { name: "robots", content: "noindex" }, { property: "og:title", content: "Project report — RevisionShield" }, { property: "og:description", content: "A print-ready RevisionShield project record." }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Project report — RevisionShield" }, { name: "description", content: "Print-ready project scope and closeout record." }, { name: "robots", content: "noindex" }, { property: "og:title", content: "Project report — RevisionShield" }, { property: "og:description", content: "A print-ready RevisionShield project record." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: () => <WorkspaceGate><AppShell><ReportPage /></AppShell></WorkspaceGate>,
 });
 

@@ -304,7 +304,8 @@ export async function updateProfile(patch: Partial<Profile>) {
 export async function seedSampleProject() {
   if (isDemoMode()) {
     const fresh = loadDemoState();
-    if (fresh.projects.some((p) => p.is_sample)) return fresh.projects.find((p) => p.is_sample)!.id;
+    const existing = fresh.projects.find((p) => p.is_sample);
+    if (existing) return existing.id;
     const { createDemoState } = await import("@/lib/demo");
     const sample = createDemoState();
     fresh.projects.unshift(...sample.projects);
@@ -357,6 +358,10 @@ export async function getSharedProject(token: string): Promise<SharedProject | n
 }
 
 export async function clientRespond(token: string, deliverableId: string, action: "approve" | "revise", name: string, comment: string) {
+  name = name.trim().slice(0, 80);
+  comment = comment.trim().slice(0, 2000);
+  if (!name) throw new Error("Enter your name before responding.");
+  if (action === "revise" && comment.length < 3) throw new Error("Describe the revision you need.");
   if (isDemoMode()) {
     const state = loadDemoState();
     const project = state.projects.find((p) => p.share_token === token && p.share_enabled);

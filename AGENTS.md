@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep demo client-response validation aligned with the token-gated review RPC so local checks reflect the real review rules.
+- Complete real-account core verification before adding assistant or discovery modules so new features do not conceal launch blockers.

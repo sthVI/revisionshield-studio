@@ -9,7 +9,7 @@ export const Route = createFileRoute("/whop-setup")({
 
 function WhopSetupPage() {
   return <MarketingLayout><section className="mx-auto max-w-3xl px-5 py-16"><div className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning"><p className="flex items-center gap-2 font-semibold"><AlertCircle className="size-4" />Whop is not connected</p><p className="mt-2 text-muted-foreground">This page is a launch checklist, not an integration dashboard. No membership, checkout or payment events are currently synced.</p></div><h1 className="mt-10 text-3xl font-semibold">Before selling on Whop</h1><p className="mt-3 text-muted-foreground">Complete these steps outside the demo before presenting RevisionShield as a paid membership.</p><div className="mt-8 space-y-3">{[
-    { done: true, title: "Core project records", body: "Projects, scope, deliverables, revisions, change requests, approvals and printable reports are available." },
+    { done: false, title: "Verify core project records with a real account", body: "Project workflows and printable reports are implemented. Verify real-account saving, ownership permissions and client responses before launch; demo operation does not establish live readiness." },
     { done: false, title: "Create the Whop product and checkout", body: "Set final pricing, membership terms, refund policy and support expectations on Whop." },
     { done: false, title: "Connect verified membership events", body: "Build and test a verified webhook that grants, suspends and restores app access from Whop membership status." },
     { done: false, title: "Enforce paid access", body: "Until this is complete, every registered account has access. Do not describe access as member-only." },

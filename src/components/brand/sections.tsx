@@ -111,8 +111,8 @@ export function ComparisonTable() {
 }
 
 export const PLANS = [
-  { name: "Starter", price: "$—", note: "Price set at launch", features: ["Up to 3 active projects", "Client approval links", "Revision & change-request log", "Print / PDF reports"], cta: "Start with Starter" },
-  { name: "Pro", price: "$—", note: "Price set at launch", features: ["Unlimited projects", "Everything in Starter", "Business branding on reports", "Priority email support"], cta: "Go Pro", featured: true },
+  { name: "Starter", price: "To be confirmed", note: "Owner confirmation required", features: ["Plan allowances to be confirmed", "Client approval links", "Revision & change-request log", "Print / PDF reports"], cta: "Explore RevisionShield" },
+  { name: "Pro", price: "To be confirmed", note: "Owner confirmation required", features: ["Plan allowances to be confirmed", "Scope and revision records", "Business details on reports", "Support terms to be confirmed"], cta: "Explore RevisionShield", featured: true },
 ];
 
 export function Pricing() {
@@ -124,7 +124,7 @@ export function Pricing() {
             <h3 className="font-display text-xl font-semibold">{p.name}</h3>
             {p.featured && <span className="rounded-full bg-gradient-brand px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">Most flexible</span>}
           </div>
-          <p className="mt-4 font-display text-4xl font-semibold">{p.price}<span className="text-base font-normal text-muted-foreground"> / month</span></p>
+          <p className="mt-4 font-display text-2xl font-semibold">{p.price}</p>
           <p className="text-xs text-muted-foreground">{p.note}</p>
           <ul className="mt-6 space-y-2.5 text-sm">
             {p.features.map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-cyan" />{f}</li>)}

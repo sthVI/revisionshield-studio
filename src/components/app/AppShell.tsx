@@ -13,7 +13,7 @@ import { PageLoading } from "@/components/brand/LoadingScreen";
 export function DemoBanner() {
   if (!isDemoMode()) return null;
   return (
-    <div className="bg-cyan/10 px-4 py-2 text-center text-xs text-cyan">
+    <div className="print-hidden bg-cyan/10 px-4 py-2 text-center text-xs text-cyan">
       <strong>Demo mode:</strong> sample data is stored only in this browser. Nothing is sent to your account.
     </div>
   );

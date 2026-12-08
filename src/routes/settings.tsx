@@ -15,7 +15,7 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/settings")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Settings — RevisionShield" }, { name: "description", content: "Manage your RevisionShield business details and project defaults." }, { property: "og:title", content: "Settings — RevisionShield" }, { property: "og:description", content: "RevisionShield workspace settings." }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Settings — RevisionShield" }, { name: "description", content: "Manage your RevisionShield business details and project defaults." }, { property: "og:title", content: "Settings — RevisionShield" }, { property: "og:description", content: "RevisionShield workspace settings." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: () => <WorkspaceGate><AppShell><SettingsPage /></AppShell></WorkspaceGate>,
 });
 
