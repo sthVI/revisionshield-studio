@@ -15,6 +15,13 @@
       "when": 1795239366409,
       "tag": "0001_add_project_intelligence_states",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796928441045,
+      "tag": "0002_enforce_project_child_ownership",
+      "breakpoints": true
     }
   ]
 }
