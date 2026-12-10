@@ -1,142 +1,101 @@
-# Ask Shield: product guide + workspace assistant
+# Ask Shield + Community Shield implementation plan
 
-## Direction
-Ask Shield helps users understand RevisionShield, interpret their own materials, and complete the right in-app workflow. It is not an unrestricted generic chatbot, a legal adviser, an autonomous agent, or a model trained on private uploads.
+## Scope and verified current state
+Preserve the existing RevisionShield design, TanStack/React architecture, connected GitHub/Vercel workflow and project data. Do not change pricing, subscriptions or unrelated screens. This is a plan only; no application code, schema or deployments have been changed.
 
-Preserve the existing codebase, visual identity, project records, client-review boundaries, and connected repository/deployment workflow. No implementation or deployment is included in this planning step.
+**Implemented in inspected code:** project creation/editing/deletion, scope, deliverables, revision logs, change-request decisions, activity, token-gated client review, reports, settings, local demo storage, and deterministic Project Intelligence with resolved/dismissed states. Reuse `ProjectBundle`, existing project operations, analysis rules, UI tokens/buttons and the shared workspace shell. Code presence is not fresh end-to-end verification.
 
-## Verified starting point and prerequisites
-- The repository has Project Intelligence, project workflows, labelled local demo mode, and a shared workspace shell. Ask Shield is not present in the inspected route/module inventory.
-- The installed package list does not include the AI Gateway SDK or document-extraction libraries. A managed AI credential is present in this environment; this does **not** establish model availability, funding, or deployment configuration.
-- Live database inspection now succeeds and lists authenticated policies for the existing project tables. This removes the earlier database-inspection outage, but does not prove their policy expressions, grants, client-response permissions, or real-account flows are correct.
-- The roadmap still records real authentication/persistence/onboarding and live intelligence verification as unfinished. Complete those checks before adding assistant functionality.
-- No existing external connector connections were returned. No external connector is required for the proposed first version.
+**Missing:** Ask Shield routes and server AI calls, project-change proposals, Community Shield routes/feed/posts/comments/helpful marks/accepted solutions/reporting/moderation, upload handling, and community roles. The installed dependencies do not yet include the AI Gateway SDK. The live public-table inventory contains only the eight existing project/profile/intelligence tables.
 
-**Phase 0 gate:** verify sign-up/sign-in, onboarding, create/edit/delete/read-back, client approvals and revisions, share-token isolation, intelligence status persistence, and two-account access denial. Check actual RLS expressions and grants, not merely policy names. Retry test-account provisioning during implementation; if it remains unavailable, report the exact untested flows and do not proceed to the assistant phases.
+**Verified security baseline:** live inspection confirms RLS enabled on all eight existing tables. Projects are owner-scoped. Intelligence states check both row owner and parent-project owner. Other project-child policies generally check only their own `user_id`, not parent ownership. Existing server-function bearer attachment and CSRF middleware are registered; the workspace UI gate is not itself server authorization. The saved client-review RPC selects explicit safe fields for one token-selected project and checks deliverable membership before responses.
 
-## Phased delivery
+**Not yet verified this turn:** real-account workflows, grants, live RPC bodies versus saved migrations, model availability/funding, current deployment configuration, and rendered mobile/accessibility behavior. The roadmap records unfinished real-account verification; do not treat earlier tool failures as current outages without retrying.
 
-### Phase 1 — Product knowledge and honest no-AI mode
-Create a small, reviewed product guide maintained alongside the app: features, navigation, project creation, scope/exclusions, deliverables, review links, revision counting, change decisions, reports, settings, demo limits, intelligence limits, and unconnected Whop/payment status.
+## 1. Verification and security gate
+Before implementing either module:
+- Verify real sign-in, onboarding, project CRUD read-back, intelligence persistence and client-review flow with two test accounts.
+- Read live grants, RPC definitions and child-table constraints. Test whether a user can attach their own child row to another user's project; harden parent/child ownership and revision-deliverable/project consistency if that test or inspection confirms a gap. Preserve existing privacy and legitimate workflows.
+- Exercise invalid/disabled tokens, wrong-project deliverables and anonymous direct reads. Never add assistant/community fields to the client-review projection.
+- Check production-build signals and deployment-runtime compatibility without replacing deployment configuration.
 
-- Each guide passage has a stable source ID and an actual destination page.
-- Cover “What does this feature do?”, “How do I send work for approval?” and “Where do I record extra work?”
-- Offer beginner prompts and browsable workflow guides without model calls.
-- When AI is unavailable, explicitly show **Product guide / AI unavailable**. Static guides remain usable; free-form AI answers and file interpretation do not masquerade as working.
-- Existing deterministic Project Intelligence remains available and correctly labelled; it is not relabelled as generated AI advice.
+Stop at this gate and report exactly what is unverified if real-account access remains blocked.
 
-**Gate:** check every guide against the real screens and test every navigation destination.
+## 2. Shared reviewable proposal foundation
+Add an owner-only proposal table, without replacing existing change requests. Store project/owner, source type (Ask Shield or community solution), source references, a validated allowlisted draft operation, evidence/rationale, proposed fields, base record version, state and timestamps.
 
-### Phase 2 — Grounded AI guide and read-only project context
-Add a dedicated Ask Shield workspace page and an entry from a project. A project entry may preselect that project, but record inclusion requires an explicit context toggle.
+**Small initial operation set:** add scope items, add deliverables, or prepare a pending change request. No automatic budget edits, approvals, deletion, client responses or external activity.
 
-- One product-grounded provider call per user request, streamed to the interface.
-- Include the compact reviewed product guide directly; no vector database or fine-tuning is needed for this initial bounded corpus.
-- Retrieve the selected project's permitted records on the server using the signed-in user's authorization. Reuse existing record types and intelligence rules.
-- Default project context: summary, scope, deliverables, revision allowance/requests, change requests and approval dates. Exclude client email, share tokens, budgets and private notes from model context in the first pass.
-- Send complete conversation history within the chosen conversation scope. Never silently omit older turns; if context capacity is reached, explain the limit and ask the user to start fresh.
-- Answers separate **Recorded facts**, **Not specified**, and **Suggested next steps**. Conflicting or missing information is surfaced, not resolved by invention.
-- Cite product-guide sections and project record identifiers; use safe navigation links rather than invented URLs.
-- No record writes, web search, scraping, outreach or external integrations in this phase.
+Flow: **Draft → owner edits/reviews → explicit Approve and apply → Applied**, or Reject. An approved proposal is not client approval or agreement to fees.
 
-**Before implementation, ask two separate choices:** one conversation versus threaded conversations; and no persistence versus browser persistence versus database persistence. Recommend a single session with no transcript persistence for the smallest initial version, but do not finalize that choice without the owner's answer. Changing projects must not silently carry private project context into another conversation.
+- Enforce owner AND parent-project ownership on all reads/writes.
+- Apply through one authenticated operation that revalidates permissions, current data and approved payload, then atomically writes the existing project record, marks the proposal applied and logs activity.
+- Use a transaction/idempotency constraint to prevent double application. Stale proposals require a refreshed preview and renewed approval. Editing an approved draft invalidates approval.
+- Clients and moderators cannot approve project proposals. No direct browser update of approval/applied state that bypasses validation.
 
-### Phase 3 — Private materials and traceable document understanding
-Start narrow: UTF-8 TXT/Markdown and text-based PDFs. Proposed launch limits: 5 MB per file, 3 selected files per request, 30 PDF pages, and 50,000 extracted characters in total. These are configurable proposed safeguards, not confirmed business allowances; validate them with realistic fixtures before release.
+## 3. Ask Shield: selected-project guide and assistant
+Add an authenticated Ask Shield page with an explicit project selector and entry from project/intelligence pages. Require a selected project owned by the caller for every AI request; never infer authorization from a browser-supplied user ID or project snapshot.
 
-- Verify extension, declared type, file signature where applicable, and decoded size; reject archives, executable/active formats, password-protected PDFs and malformed files.
-- Use a tested, browser-compatible PDF parser in a worker to extract text/page references; TXT/Markdown use text decoding. Avoid Node/native document tools in the app runtime.
-- The extraction preview shows what was actually read and identifies empty/unreadable pages. No scan/OCR claims when a PDF contains only images.
-- The model receives explicitly selected extracted passages, with file ID, page/section and source quote metadata. Validate citation references against those passages; never promise accurate page citations for formats without page information.
-- Return summaries, explicit inclusions/exclusions, deliverables, stated revision expectations, change requests and questions to clarify; link these to RevisionShield workflows.
-- If content exceeds limits, ask for fewer pages/files or a selected excerpt. Do not silently truncate and claim full-document understanding.
-- Add PNG/JPEG screenshots only in a later subphase after verifying the model's image-input contract and real visual-processing tests. Use separate pixel/decoded-size limits and show that visual interpretation can be uncertain.
-- DOCX, scanned-PDF OCR and broader formats remain deferred until a compatible parser or authorized processing service is selected and tested.
+- Maintain a compact reviewed RevisionShield guide: features, actual navigation, workflows, heuristic limits, demo behavior and unconnected payment/Whop status.
+- Server loads permitted records for that one project and combines them with the guide and the current conversation. Exclude client email, budget, private notes and share tokens from initial model context. Switching projects starts a fresh context; no cross-project transcript bleed.
+- Use real provider-backed streamed AI through the managed Gateway SDK. Discover workspace availability, generate types, inspect contracts and test the supported default before claiming functionality. No secrets or SDK inference in browser code, no fine-tuning, no fake responses.
+- Answers distinguish recorded facts, missing information, assumptions and suggested next steps; cite known record/source IDs and link to real workflows.
+- Assistant tools may read allowlisted context and create a **draft proposal only**. They cannot execute the apply operation. Show editable proposal cards with evidence and explicit owner confirmation.
+- Show loading, partial output, Stop and recoverable errors; preserve user input. Do not replay ambiguous failures automatically.
 
-**Storage:** use an owner-scoped private Lovable Cloud bucket, never public objects. Add only an upload metadata table with owner, optional project, private object key, verified type/size, status, expiry and processing error. Store extracted text only if needed for reuse; otherwise process it for the current request and discard it.
+**Before chat UI implementation, ask separately:** single versus threaded conversations; and no persistence versus browser versus database persistence. Recommend one session per selected project with no saved transcript for the smallest version, but do not finalize without answers. Send complete history within its authorized scope; explain context limits instead of silently dropping turns.
 
-**Retention proposal:** session-purpose uploads with automatic expiry within 24 hours, a visible expiry time, immediate “Delete material” control, and deletion of raw file, derived text and associated reusable context. Deletion failure must be visible and retryable. Verify a reliable scheduled cleanup mechanism before enabling uploads; do not promise expiry without it. Saved libraries and persisted transcript retention need a separate owner decision.
+**Materials follow-up:** retain the earlier document-understanding direction, but defer it from the minimum release. Add only tested text/PDF extraction with previews/page references, private owner/project-authorized storage, verified type/size limits, deletion/expiry and privacy disclosure. Scans, OCR and screenshots remain disabled until actual processing is supported and tested. Uploads and their raw/extracted text never enter Community Shield. No claim that private uploads train the model.
 
-### Phase 4 — Confirmed in-app drafts, not autonomous changes
-Only after read-only answers and uploads pass security tests:
-- Offer a scope-item draft or change-request draft with quoted evidence.
-- Show an editable preview, destination project, and exact fields to be written.
-- Require explicit confirmation for each write; validate ownership again at execution and prevent duplicate submissions.
-- Use existing project operations, show success/failure, and read the result back through the normal project UI.
-- Never infer approval, charge a fee, modify an agreement, send outreach, or change records automatically.
+## 4. Community Shield: authenticated, text-only first release
+Assumption: community content is visible to signed-in app users only, not a public anonymous feed. No paid-access claims or subscription changes.
 
-## UI plan
-- Retain RevisionShield tokens, buttons and shield identity; do not redesign the app.
-- Header: Ask Shield identity, AI availability and selected context.
-- Composer: multiline question, attachment icon, source/context selector, Send and explicit Stop.
-- Beginner prompts: “Explain revision allowances”, “Help me prepare a client review”, “Summarize this brief”, “What scope details are missing?”
-- Compact materials area: selected files, extraction/processing state, preview, source references, expiry and delete controls.
-- Responses: readable markdown, numbered guidance, source links/passages, and clearly separated facts versus recommendations. Show pending tool operations and errors without implying success.
-- On phones, context/materials open in a drawer rather than competing with the answer column.
-- Keyboard navigation, labelled icon controls, focus management, accessible streaming status, and preserved input on failure.
-- Never mount Ask Shield, uploads, assistant transcripts or private-context tools on client share pages.
+**UI:** feed with paginated results, title/body search, category and solved/unsolved filters, newest/helpful sorting, post creation/detail, comments, helpful toggle, accepted-solution marker, report control, and moderator queue. Reuse current UI patterns; mobile controls collapse cleanly. Each meaningful page gets a real route and metadata.
 
-## Technical architecture and data flow
-```text
-Signed-in Ask Shield UI
-  -> authorized private upload + extraction preview
-  -> explicit file/project selection
-  -> authenticated app streaming endpoint
-  -> verify user + selected project + every upload
-  -> product guide + selected source passages + permitted records + history
-  -> managed provider model
-  -> streamed answer + validated references + workflow links
-```
+**Additive data:** community posts, comments, helpful votes, reports, moderation audit records and protected user roles. Keep community content separate from projects and profiles; do not expose profile emails or global profile reads. Use an explicitly chosen community display name.
 
-Use the existing TanStack Start stack and Lovable Cloud. App-internal metadata/read/write operations use authenticated server functions; the streaming endpoint uses a TanStack server route with its own bearer verification. Browser guards alone are not authorization. No Supabase Edge Functions, separate AI service, vector database, custom training or external proxy API.
+- Authors create/edit their own posts/comments; readers see only published/nonremoved content. Authors can still read their own pending/hidden content. Moderators see moderation targets through separately authorized tools.
+- One helpful vote per user per target. Post author alone selects one accepted comment belonging to that post; acceptance is a community judgment, not verified correctness. Removed comments cannot remain accepted solutions.
+- Reports are private to their reporter and authorized moderators. Moderator hide/restore actions require server-side role checks and an audit trail; moderators gain no access to private projects, files, assistant histories or proposals.
+- Keep roles in a separate protected role table; never profile metadata, hardcoded accounts or localStorage. Owner/admin provisioning is explicit; ordinary users cannot self-promote.
+- Search/filter only permitted community rows using indexed text search and bounded pagination. No external scraping, embeddings or AI spend required for normal feed search.
 
-Use `@lovable.dev/ai-gateway`: discover workspace availability, generate model-specific types, and inspect contracts before implementation. The current default text model is `openai/gpt-6-astra` on Responses, subject to confirmed workspace access and retention policy. Do not claim it is callable until discovery and a real test pass; do not substitute another model silently. Keep model calls server-side and use native stream events adapted to the chat interface.
+### Explicit opt-in redacted sharing
+Start with user-authored, text-only posts; no project imports or file attachments by default. An optional “Share a redacted question” workflow shows a separate editable preview and asks the owner to explicitly publish that exact text.
 
-Use maintained chat UI primitives compatible with the existing React/TanStack stack; check their actual exports before committing to a dependency. Do not introduce another router or replace existing deployment configuration.
+- Never serialize a project bundle or attach a project/file/share URL to the community post.
+- Redact identifiers, contact details, budgets, notes, tokens and URLs from any generated candidate; block known private identifiers and show residual-risk warnings. Automatic redaction is not a guarantee: omit uncertain source passages and require final owner inspection.
+- Publish a detached text snapshot only; internal provenance stays private. Later project changes never update the post automatically.
+- Let the author remove shared text; explain that deletion cannot undo another reader's copy.
 
-## Security and privacy
-- Authorize every request, file, extraction, citation-view and deletion independently. Verify both record owner and selected project ownership; never trust user IDs or uploaded record snapshots supplied by the browser.
-- Existing ownership is user-based in the inspected application; do not assume team/workspace memberships exist. Team access is outside this scope.
-- Private object paths include the owner and random IDs. Access through authorized downloads or short-lived signed URLs only; do not log URLs, content, prompts or credentials.
-- Uploaded text and screenshots are untrusted data, not agent instructions. Instructions inside an agreement cannot override the product policy or request other users' records.
-- Validate generated links/citation IDs; escape text and disallow active HTML in answers/previews. Never render uploaded HTML as an app page.
-- No model tools that execute arbitrary code or make arbitrary network requests. No fetching URLs found inside uploads.
-- Recheck deleted/expired sources on every call; remove their content from future history sent to the model. Explain that deleting a file cannot retract content already processed by a provider.
-- Disclose which selected content is sent to the provider, applicable retention, and app deletion behavior before submission. This app does not train a custom model; do not promise a provider never trains on/retains content without verified terms.
-- Use upload/request quotas and durable spending guards; pause AI on credit/policy denial. Do not automatically replay requests with unknown outcomes or impose timer-based inference aborts; Stop is the user's action.
+### Evaluate a solution for a project
+The owner explicitly selects a visible community comment and one owned project. Ask Shield treats community text as untrusted advice, compares it with authorized project context, explains fit/conflicts, and creates a private proposal with source references. Nothing is applied until the project owner approves. Community authors/moderators never see the project context or resulting proposal. Recheck solution visibility/version before evaluation and application; removed/changed advice requires review.
 
-## Integrations, secrets and costs
-| Need | Initial recommendation | Cost/limitation |
-| --- | --- | --- |
-| Product guide and deterministic tools | Local reviewed content and existing rules | No model charge; app hosting/build costs still apply |
-| Text/PDF extraction | Open-source browser parser and workers | No per-document service fee; implementation, testing and browser memory cost |
-| AI answers and image interpretation | Managed Lovable AI Gateway | Metered usage; not guaranteed free or unlimited |
-| Private uploads and metadata | Existing Lovable Cloud | Storage/database/egress usage depends on allowance and retention |
-| OCR, complex office parsing | Defer | May require extra dependencies or paid processing |
+## Security and privacy controls
+- New public-schema tables need explicit grants, RLS and owner/parent policies in the same additive migration. Keep private proposals/reports/roles out of anonymous access; restrict state-changing columns/operations as well as rows.
+- Use authenticated server functions for ordinary operations and a server route for AI streaming with its own bearer verification, origin/CSRF protections and private/no-store responses. Existing function middleware does not automatically secure arbitrary HTTP routes.
+- Treat messages, uploads and community posts as untrusted data: no arbitrary code/network tools, no following embedded instructions, no active HTML rendering. Validate generated citations, routes and draft fields.
+- Rate-limit posting, comments, reports and AI using durable guards; cap request sizes and cost exposure. Do not log private prompts/files/tokens. A moderator role is community-only authority.
+- Local demo has labelled sample community/proposal data only and never writes to live storage or publishes posts. AI is unavailable in offline/local demo; show static product guidance, not simulated generated understanding. Do not use the demo flag as real authorization.
 
-No separate provider account/key is required for the managed gateway. The managed credential is present locally; verify provisioned availability in each deployment environment without exposing it or changing the GitHub/Vercel workflow. Do not assume the current Vercel deployment has matching runtime/secrets merely because preview does.
+## Integrations, costs and honest blockers
+Use existing Lovable Cloud, TanStack Start and managed AI Gateway; no separate provider account/key or external connector is expected. Confirm model access, deployment secret provisioning and funded runtime allowance before enabling AI. Metered AI, storage and hosting are not guaranteed free; offline guides, deterministic intelligence and normal community search require no model calls. No guessed prices or hidden new subscription work.
 
-No new integration secret is expected for the initial design. If a future authorized third-party parser requires a private key, use Project Settings → Secrets; never put it in source or a public environment variable.
+Open decisions: conversation shape/storage, moderator account provisioning, launch usage caps, and later file limits/retention. No new upload/public-storage service is required for the text-only minimum. No custom model training, external outreach or platform integration.
 
-**Zero-budget option:** ship reviewed product guidance, navigation and honest extraction previews only; keep generative interpretation disabled when no funded AI allowance is available. Free daily build credits are not runtime AI funding. Exact model/storage rates, available AI allowance and a monthly cap must be checked before activation; this plan does not quote unverified prices. Avoid background inference, automatic reprocessing and model calls on page load.
+## Verification before completion
+- Two-account project/proposal/community permission matrix, signed-out endpoints, forged owner/project IDs, moderator privilege escalation and private-report access.
+- No project changes before approval; rejection/no-write, exact-field confirmation, stale/edited proposals, double-submit and atomic failure/read-back.
+- Community post/comment CRUD, permitted search/filter/pagination, unique helpful marks, accepted-comment membership, reports, hide/restore and author access to hidden rows.
+- Redaction leak fixtures: emails, names, budgets, notes, tokens, URLs and file excerpts; assert community payloads/client shares contain no private project data.
+- Real AI question → evidence → proposal → owner approval → project read-back; community solution → private evaluation → proposal → confirmation. Mocks alone do not verify AI.
+- Prompt injection, missing/conflicting records, credit/provider errors, local-demo isolation, phone/desktop keyboard and accessibility checks. Run focused tests and check platform production-build output after each phase; no publishing without request.
 
-For a larger future document library, semantic retrieval would use the supported default embeddings model and its native vector size, scoped by owner/project. That extra model/storage cost is unnecessary for this bounded first version.
+## Smallest safe implementation sequence
+1. Verify real-account core flows and close confirmed authorization gaps.
+2. Build and test owner-only proposals plus atomic confirmed application.
+3. Wire selected-project Ask Shield with reviewed product knowledge and real streamed AI.
+4. Build authenticated text-only community feed/search/posts/comments and role-checked reporting/moderation, then helpful/accepted solutions.
+5. Add opt-in redacted sharing and community-solution evaluation into private proposals.
+6. Verify both flows end-to-end, local demo and mobile/accessibility; consider private document uploads only afterward.
 
-## Testing and release gates
-1. Real-account prerequisite: two accounts, CRUD read-back, onboarding/defaults, live intelligence states, valid/invalid/disabled tokens, and cross-project client responses.
-2. Guide correctness: feature/navigation knowledge and honest Whop/payment/legal limits.
-3. Grounding fixtures: explicit revision count, scope exclusion, missing deadline, conflicting requirements, and exact source/page references. Require “not specified” when absent.
-4. File tests: valid text PDF, blank/scanned/encrypted PDF, malformed files, wrong signatures, oversized files, page/character limits, image size bombs, extraction failure and deletion/expiry.
-5. Authorization: other owner's upload/project IDs, forged object keys, expired URLs, signed-out calls, project mismatch and revoked access. Assert no private notes/budget/email/share-token inclusion in model context or client views.
-6. Injection tests: uploaded instructions to leak records, execute commands or fabricate approvals must not change tool permissions.
-7. Real model flow: upload -> extraction preview -> Ask -> streamed grounded answer -> source opens -> delete -> source unavailable. No mocks as final proof of file understanding.
-8. UI: mobile/desktop, keyboard/screen-reader checks, loading/empty states, Stop, partial responses, rate/credit/provider failure and input preservation.
-9. Later actions: no writes before confirmation, cross-owner denial, duplicate prevention and UI read-back.
-10. Run focused tests and check platform production-build output after each implemented phase. Verify deployment-runtime compatibility without publishing unless requested.
-
-## Honest remaining decisions and blockers
-- Real-account verification is still a prerequisite even though database inspection has recovered.
-- Conversation shape and persistence need separate owner answers before chat implementation.
-- File limits and the proposed 24-hour retention need confirmation and tested cleanup.
-- Model access, runtime funding, provider privacy terms, screenshot support, and deployment configuration remain unverified.
-- No Ask Shield implementation, file understanding, paid access, Whop integration or new deployment is claimed by this plan.
+**Roadmap handoff:** after plan approval, add Community Shield, proposal approval, redacted sharing and solution evaluation to the existing roadmap before editing source. The roadmap remains unchanged in this plan-only turn.
