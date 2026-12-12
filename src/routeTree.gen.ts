@@ -19,6 +19,7 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as WhopSetupRouteImport } from './routes/whop-setup'
+import { Route as ApiAskShieldRouteImport } from './routes/api/ask-shield'
 import { Route as ProjectsProjectIdRouteImport } from './routes/projects.$projectId'
 import { Route as ProjectsNewRouteImport } from './routes/projects.new'
 import { Route as ShareTokenRouteImport } from './routes/share.$token'
@@ -76,6 +77,11 @@ const WhopSetupRoute = WhopSetupRouteImport.update({
   path: '/whop-setup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAskShieldRoute = ApiAskShieldRouteImport.update({
+  id: '/api/ask-shield',
+  path: '/api/ask-shield',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsProjectIdRoute = ProjectsProjectIdRouteImport.update({
   id: '/projects/$projectId',
   path: '/projects/$projectId',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/whop-setup': typeof WhopSetupRoute
+  '/api/ask-shield': typeof ApiAskShieldRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/projects/new': typeof ProjectsNewRoute
   '/share/$token': typeof ShareTokenRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/whop-setup': typeof WhopSetupRoute
+  '/api/ask-shield': typeof ApiAskShieldRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/projects/new': typeof ProjectsNewRoute
   '/share/$token': typeof ShareTokenRoute
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/whop-setup': typeof WhopSetupRoute
+  '/api/ask-shield': typeof ApiAskShieldRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/projects/new': typeof ProjectsNewRoute
   '/share/$token': typeof ShareTokenRoute
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/settings'
     | '/whop-setup'
+    | '/api/ask-shield'
     | '/projects/$projectId'
     | '/projects/new'
     | '/share/$token'
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/settings'
     | '/whop-setup'
+    | '/api/ask-shield'
     | '/projects/$projectId'
     | '/projects/new'
     | '/share/$token'
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/settings'
     | '/whop-setup'
+    | '/api/ask-shield'
     | '/projects/$projectId'
     | '/projects/new'
     | '/share/$token'
@@ -232,6 +244,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRoute
   WhopSetupRoute: typeof WhopSetupRoute
+  ApiAskShieldRoute: typeof ApiAskShieldRoute
   ProjectsProjectIdRoute: typeof ProjectsProjectIdRouteWithChildren
   ProjectsNewRoute: typeof ProjectsNewRoute
   ShareTokenRoute: typeof ShareTokenRoute
@@ -311,6 +324,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WhopSetupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ask-shield': {
+      id: '/api/ask-shield'
+      path: '/api/ask-shield'
+      fullPath: '/api/ask-shield'
+      preLoaderRoute: typeof ApiAskShieldRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects/$projectId': {
       id: '/projects/$projectId'
       path: '/projects/$projectId'
@@ -378,6 +398,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRoute,
   WhopSetupRoute: WhopSetupRoute,
+  ApiAskShieldRoute: ApiAskShieldRoute,
   ProjectsProjectIdRoute: ProjectsProjectIdRouteWithChildren,
   ProjectsNewRoute: ProjectsNewRoute,
   ShareTokenRoute: ShareTokenRoute,

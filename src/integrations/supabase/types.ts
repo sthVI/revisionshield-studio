@@ -50,6 +50,87 @@ export type Database = {
           },
         ]
       }
+      ask_conversations: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          id: string
+          project_id: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          project_id?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          project_id?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ask_conversations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ask_messages: {
+        Row: {
+          citations: NonNullable<Json>
+          content: string
+          conversation_id: string
+          created_at: string
+          id: string
+          role: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          citations?: NonNullable<Json>
+          content: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          role: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          citations?: NonNullable<Json>
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          role?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ask_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "ask_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       change_requests: {
         Row: {
           classification: string
@@ -228,6 +309,82 @@ export type Database = {
           },
         ]
       }
+      project_proposals: {
+        Row: {
+          applied_at: string | null
+          base_updated_at: string
+          conversation_id: string | null
+          created_at: string
+          decided_at: string | null
+          id: string
+          operation: string
+          payload: NonNullable<Json>
+          project_id: string
+          rationale: string
+          result: Json | null
+          source_reference: NonNullable<Json>
+          source_type: string
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          applied_at?: string | null
+          base_updated_at: string
+          conversation_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          operation: string
+          payload: NonNullable<Json>
+          project_id: string
+          rationale?: string
+          result?: Json | null
+          source_reference?: NonNullable<Json>
+          source_type?: string
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          applied_at?: string | null
+          base_updated_at?: string
+          conversation_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          operation?: string
+          payload?: NonNullable<Json>
+          project_id?: string
+          rationale?: string
+          result?: Json | null
+          source_reference?: NonNullable<Json>
+          source_type?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_proposals_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "ask_conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_proposals_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           budget: number | null
@@ -388,6 +545,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_project_proposal: { Args: { _proposal_id: string }; Returns: Json }
       client_respond: {
         Args: {
           _action: string
@@ -398,8 +556,38 @@ export type Database = {
         }
         Returns: Json
       }
+      create_project_proposal: {
+        Args: {
+          _conversation_id: string
+          _operation: string
+          _payload: Json
+          _project_id: string
+          _rationale: string
+          _source_reference: Json
+          _source_type: string
+          _title: string
+        }
+        Returns: string
+      }
       get_shared_project: { Args: { _token: string }; Returns: Json }
+      review_project_proposal: {
+        Args: { _decision: string; _proposal_id: string }
+        Returns: undefined
+      }
       seed_sample_project: { Args: Record<PropertyKey, never>; Returns: string }
+      update_project_proposal: {
+        Args: {
+          _payload: Json
+          _proposal_id: string
+          _rationale: string
+          _title: string
+        }
+        Returns: undefined
+      }
+      validate_project_proposal_payload: {
+        Args: { _operation: string; _payload: Json }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
